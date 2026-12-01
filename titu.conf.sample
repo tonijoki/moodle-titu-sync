@@ -1,0 +1,16 @@
+# Sample configuration for titu.sh. Copy to titu.conf on the server and edit there.
+LOG_DIR="logs"
+
+API_URL=""
+API_KEY=""
+
+# PostgreSQL host list. Use comma-separated hosts when the database cluster is enabled.
+# Defaults to the host configured in Moodle's config.php.
+# DBHOSTS="current-db-host"
+DB_TARGET_SESSION_ATTRS="read-write"
+
+COURSE_IDS=(separate by space)
+
+CONFIG_FILE="/moodle/config.php"
+
+LAST_RUN_FILE="last_run_timestamp.txt"

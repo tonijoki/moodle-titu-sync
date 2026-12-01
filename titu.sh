@@ -46,7 +46,8 @@ if [[ -n "$PGSSLROOTCERT_PATH" ]]; then
     export PGSSLMODE='verify-full'
 fi
 
-DBHOST=$(grep '\$CFG->dbhost' "$CONFIG_FILE" | awk -F"'" '{print $2}')
+DBHOSTS=${DBHOSTS:-$(grep '\$CFG->dbhost' "$CONFIG_FILE" | awk -F"'" '{print $2}')}
+DB_TARGET_SESSION_ATTRS=${DB_TARGET_SESSION_ATTRS:-read-write}
 DBNAME=$(grep '\$CFG->dbname' "$CONFIG_FILE" | awk -F"'" '{print $2}')
 DBUSER=$(grep '\$CFG->dbuser' "$CONFIG_FILE" | awk -F"'" '{print $2}')
 DBPASS=$(grep '\$CFG->dbpass' "$CONFIG_FILE" | awk -F"'" '{print $2}')
@@ -65,7 +66,9 @@ fi
 # === FETCH COMPLETION DATA ===
 COMPLETION_LIST=()
 for COURSE_ID in "${COURSE_IDS[@]}"; do
-    RESULTS=$(psql -h "$DBHOST" -U "$DBUSER" -d "$DBNAME" -t -A -F"|" -c "
+    RESULTS=$(psql -h "$DBHOSTS" -U "$DBUSER" -d "$DBNAME" -t -A -F"|" \
+      -v ON_ERROR_STOP=1 \
+      "target_session_attrs=$DB_TARGET_SESSION_ATTRS" -c "
       SELECT json_build_object(
           'username', mdl_user.username,
           'courseId', mdl_course.id::int,
@@ -76,7 +79,10 @@ for COURSE_ID in "${COURSE_IDS[@]}"; do
       JOIN mdl_course ON mdl_course_completions.course = mdl_course.id
       WHERE mdl_course_completions.course = $COURSE_ID
       AND mdl_course_completions.timecompleted > $LAST_RUN_EPOCH;
-    ") || continue
+    ") || {
+        log "Database query failed for course $COURSE_ID. Aborting run."
+        exit 1
+    }
 
     if [[ -n "$RESULTS" ]]; then
         log "$RESULTS"
