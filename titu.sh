@@ -67,9 +67,10 @@ fi
 # === FETCH COMPLETION DATA ===
 COMPLETION_LIST=()
 for COURSE_ID in "${COURSE_IDS[@]}"; do
-    RESULTS=$(psql -h "$DBHOSTS" -U "$DBUSER" -d "$DBNAME" -t -A -F"|" \
+    RESULTS=$(psql -d "host=$DBHOSTS dbname=$DBNAME user=$DBUSER target_session_attrs=$DB_TARGET_SESSION_ATTRS" \
+      -t -A -F"|" \
       -v ON_ERROR_STOP=1 \
-      "host=$DBHOSTS dbname=$DBNAME user=$DBUSER target_session_attrs=$DB_TARGET_SESSION_ATTRS" -c "
+      -c "
       SELECT json_build_object(
           'username', mdl_user.username,
           'courseId', mdl_course.id::int,
