@@ -23,7 +23,6 @@ mkdir -p "$LOG_DIR"
 
 SCRIPT_LOG="$LOG_DIR/titu-script.log"
 MAIN_LOG="$LOG_DIR/titu.log"
-echo "$(date '+%Y-%m-%d %H:%M:%S%:z') - Script run started" >> "$SCRIPT_LOG"
 exec &>> "$SCRIPT_LOG"
 
 # === LOG FUNCTION ===
@@ -71,6 +70,9 @@ for COURSE_ID in "${COURSE_IDS[@]}"; do
     RESULTS=$(psql -d "host=$DBHOSTS dbname=$DBNAME user=$DBUSER target_session_attrs=$DB_TARGET_SESSION_ATTRS" \
       -t -A -F"|" \
       -v ON_ERROR_STOP=1 \
+      2> >(while IFS= read -r stderr_line || [[ -n "$stderr_line" ]]; do
+          echo "$(date '+%Y-%m-%d %H:%M:%S%:z') - $stderr_line" >> "$SCRIPT_LOG"
+      done) \
       -c "
       SELECT json_build_object(
           'username', mdl_user.username,
