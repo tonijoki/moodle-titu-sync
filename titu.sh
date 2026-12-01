@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # === LOAD CONFIG ===
-CONF_FILE="/moodle/scripts/titu/titu.conf"
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+CONF_FILE="$SCRIPT_DIR/titu.conf"
 if [[ -f "$CONF_FILE" ]]; then
     source "$CONF_FILE"
 else
@@ -68,7 +69,7 @@ COMPLETION_LIST=()
 for COURSE_ID in "${COURSE_IDS[@]}"; do
     RESULTS=$(psql -h "$DBHOSTS" -U "$DBUSER" -d "$DBNAME" -t -A -F"|" \
       -v ON_ERROR_STOP=1 \
-      "target_session_attrs=$DB_TARGET_SESSION_ATTRS" -c "
+      "host=$DBHOSTS dbname=$DBNAME user=$DBUSER target_session_attrs=$DB_TARGET_SESSION_ATTRS" -c "
       SELECT json_build_object(
           'username', mdl_user.username,
           'courseId', mdl_course.id::int,

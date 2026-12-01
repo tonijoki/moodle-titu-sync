@@ -1,5 +1,5 @@
 # Sample configuration for titu.sh. Copy to titu.conf on the server and edit there.
-LOG_DIR="logs"
+LOG_DIR="${SCRIPT_DIR}/logs"
 
 API_URL=""
 API_KEY=""
@@ -11,6 +11,6 @@ DB_TARGET_SESSION_ATTRS="read-write"
 
 COURSE_IDS=(separate by space)
 
-CONFIG_FILE="/moodle/config.php"
+CONFIG_FILE="/moodle/moodleroot/config.php"
 
-LAST_RUN_FILE="last_run_timestamp.txt"
+LAST_RUN_FILE="${SCRIPT_DIR}/last_run_timestamp.txt"
