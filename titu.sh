@@ -23,6 +23,7 @@ mkdir -p "$LOG_DIR"
 
 SCRIPT_LOG="$LOG_DIR/titu-script.log"
 MAIN_LOG="$LOG_DIR/titu.log"
+echo "$(date '+%Y-%m-%d %H:%M:%S%:z') - Script run started" >> "$SCRIPT_LOG"
 exec &>> "$SCRIPT_LOG"
 
 # === LOG FUNCTION ===
